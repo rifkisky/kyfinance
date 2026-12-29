@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>KyFinance — Manajemen Keuangan</title>
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-512.png">
     <meta name="theme-color" content="#0B0F14">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -200,41 +202,42 @@
             </form>
         </div>
     </div>
+
     <!-- Modal Kelola Kategori -->
-  <div id="catModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
-      <div class="glass-card w-full md:max-w-lg rounded-t-3xl md:rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-          <div class="flex items-center justify-between">
-              <h3 class="text-white font-bold text-base">Kelola Kategori & Limit</h3>
-              <button onclick="closeModal('catModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
-          </div>
+    <div id="catModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="glass-card w-full md:max-w-lg rounded-t-3xl md:rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-white font-bold text-base">Kelola Kategori & Limit</h3>
+                <button onclick="closeModal('catModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+            </div>
 
-          <!-- Form Tambah Kategori -->
-          <form id="catForm" class="space-y-3 pb-4 border-b border-slateborder">
-              <div class="grid grid-cols-3 gap-2">
-                  <input type="text" id="catIcon" value="🛒" maxlength="4" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white text-center outline-none focus:border-gold">
-                  <input type="text" id="catName" required placeholder="Nama kategori" class="col-span-2 bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                  <select id="catType" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
-                      <option value="expense">Pengeluaran</option>
-                      <option value="income">Pemasukan</option>
-                  </select>
-                  <label class="flex items-center gap-2 text-xs text-slate-300 bg-obsidian border border-slateborder rounded-xl px-3 py-2 cursor-pointer">
-                      <input type="checkbox" id="catRollover" checked class="accent-gold">
-                      Rollover Harian
-                  </label>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                  <input type="number" id="catDaily" placeholder="Limit / hari (Rp)" value="0" min="0" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
-                  <input type="number" id="catMonthly" placeholder="Limit / bulan (Rp)" value="0" min="0" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl gold-gradient text-obsidian font-bold text-sm hover:opacity-90 transition">+ Tambah Kategori</button>
-          </form>
+            <!-- Form Tambah Kategori -->
+            <form id="catForm" class="space-y-3 pb-4 border-b border-slateborder">
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" id="catIcon" value="🛒" maxlength="4" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white text-center outline-none focus:border-gold">
+                    <input type="text" id="catName" required placeholder="Nama kategori" class="col-span-2 bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="catType" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                        <option value="expense">Pengeluaran</option>
+                        <option value="income">Pemasukan</option>
+                    </select>
+                    <label class="flex items-center gap-2 text-xs text-slate-300 bg-obsidian border border-slateborder rounded-xl px-3 py-2 cursor-pointer">
+                        <input type="checkbox" id="catRollover" checked class="accent-gold">
+                        Rollover Harian
+                    </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" id="catDaily" placeholder="Limit / hari (Rp)" value="0" min="0" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                    <input type="number" id="catMonthly" placeholder="Limit / bulan (Rp)" value="0" min="0" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl gold-gradient text-obsidian font-bold text-sm hover:opacity-90 transition">+ Tambah Kategori</button>
+            </form>
 
-          <!-- Daftar Kategori yang Ada -->
-          <div id="catManageList" class="space-y-2.5"></div>
-      </div>
-  </div>
+            <!-- Daftar Kategori yang Ada -->
+            <div id="catManageList" class="space-y-2.5"></div>
+        </div>
+    </div>
 
     <!-- Loading Overlay AI -->
     <div id="aiLoader" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
@@ -243,34 +246,130 @@
     </div>
 
     <script>
+        // ==========================================
+        // KONFIGURASI SUPABASE & GEMINI AI
+        // ==========================================
+        const SUPABASE_URL = 'https://bjkfzyaegimuebvdskex.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_9FpMniXXLOjCeR9SVOx3Dw_cZt7aiG1';
+        const GEMINI_API_KEY = ''; // Isi dengan API key Gemini jika ingin pakai Scan Struk AI
+
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         const fmt = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
         let chartInstance = null;
+        let allCategories = [];
+        let allTransactions = [];
 
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-        document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+        function getTodayStr() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        document.getElementById('txDate').value = getTodayStr();
+
+        // Hitung Budget & Rollover Harian (persis seperti logika api.php)
+        function calculateBudget(cat, transactions) {
+            if (!cat || cat.type === 'income') return null;
+
+            const now = new Date();
+            const today = getTodayStr();
+            const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+            const dayOfMonth = now.getDate();
+
+            const spentThisMonth = transactions
+                .filter(t => t.category_id == cat.id && t.type === 'expense' && t.transaction_date >= monthStart && t.transaction_date <= today)
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
+            const spentToday = transactions
+                .filter(t => t.category_id == cat.id && t.type === 'expense' && t.transaction_date === today)
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
+            const dailyLimit = Number(cat.daily_limit || 0);
+            const monthlyLimit = Number(cat.monthly_limit || 0);
+
+            let availableToday;
+            if (dailyLimit > 0) {
+                if (cat.is_rollover) {
+                    availableToday = (dailyLimit * dayOfMonth) - spentThisMonth;
+                } else {
+                    availableToday = dailyLimit - spentToday;
+                }
+            } else {
+                availableToday = monthlyLimit > 0 ? (monthlyLimit - spentThisMonth) : 999999999;
+            }
+
+            const remainingMonthly = monthlyLimit > 0 ? (monthlyLimit - spentThisMonth) : 999999999;
+            const effectiveRemaining = Math.min(availableToday, remainingMonthly);
+
+            return {
+                spent_this_month: spentThisMonth,
+                spent_today: spentToday,
+                available_today: availableToday,
+                remaining_monthly: remainingMonthly,
+                effective_remaining: effectiveRemaining,
+                has_limit: (dailyLimit > 0 || monthlyLimit > 0)
+            };
+        }
 
         async function loadDashboard() {
-            const res = await fetch('https://kyfinance.infinityfreeapp.com/api.php?action=dashboard');
-            const data = await res.json();
-            if (!data.success) return;
+            const [catRes, txRes, goalRes] = await Promise.all([
+                db.from('categories').select('*').order('type', { ascending: false }).order('id', { ascending: true }),
+                db.from('transactions').select('*').order('transaction_date', { ascending: false }).order('id', { ascending: false }),
+                db.from('savings_goals').select('*').order('id', { ascending: false })
+            ]);
 
-            document.getElementById('netBalance').textContent = fmt(data.summary.net_balance);
-            document.getElementById('totalIncome').textContent = '+' + fmt(data.summary.total_income);
-            document.getElementById('totalExpense').textContent = '-' + fmt(data.summary.total_expense);
-            renderCatManager(data.categories);
+            if (catRes.error || txRes.error || goalRes.error) {
+                console.error('Supabase Error:', catRes.error || txRes.error || goalRes.error);
+                return;
+            }
+
+            const cats = catRes.data || [];
+            const txs = txRes.data || [];
+            const goals = goalRes.data || [];
+
+            allCategories = cats;
+            allTransactions = txs;
+
+            const catMap = {};
+            cats.forEach(c => { catMap[c.id] = c; });
+
+            // Hitung Ringkasan Saldo
+            const now = new Date();
+            const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+            const monthEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()).padStart(2, '0')}`;
+
+            const totalIncome = txs
+                .filter(t => t.type === 'income' && t.transaction_date >= monthStart && t.transaction_date <= monthEnd)
+                .reduce((s, t) => s + Number(t.amount), 0);
+
+            const totalExpense = txs
+                .filter(t => t.type === 'expense' && t.transaction_date >= monthStart && t.transaction_date <= monthEnd)
+                .reduce((s, t) => s + Number(t.amount), 0);
+
+            const netBalance = txs.reduce((s, t) => s + (t.type === 'income' ? Number(t.amount) : -Number(t.amount)), 0);
+
+            document.getElementById('netBalance').textContent = fmt(netBalance);
+            document.getElementById('totalIncome').textContent = '+' + fmt(totalIncome);
+            document.getElementById('totalExpense').textContent = '-' + fmt(totalExpense);
+
+            renderCatManager(cats);
 
             // Dropdown kategori di modal
             const catSelect = document.getElementById('txCategory');
-            catSelect.innerHTML = data.categories.map(c =>
+            catSelect.innerHTML = cats.map(c =>
                 `<option value="${c.id}">${c.icon} ${c.name} (${c.type === 'income' ? 'Masuk' : 'Keluar'})</option>`
             ).join('');
 
             // Render kartu budget & rollover
-            const expenses = data.categories.filter(c => c.type === 'expense');
+            const expenses = cats.filter(c => c.type === 'expense');
             document.getElementById('categoryGrid').innerHTML = expenses.map(c => {
-                const b = c.budget;
+                const b = calculateBudget(c, txs);
                 const avail = Math.max(0, b.available_today);
                 const pct = c.monthly_limit > 0 ? Math.min(100, Math.round((b.spent_this_month / c.monthly_limit) * 100)) : 0;
                 const isLow = c.monthly_limit > 0 && pct >= 85;
@@ -278,11 +377,11 @@
                     <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-semibold text-white">${c.icon} ${c.name}</span>
-                            ${c.is_rollover == 1 ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold font-medium">Rollover</span>' : ''}
+                            ${c.is_rollover ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold font-medium">Rollover</span>' : ''}
                         </div>
                         <div class="mt-3">
                             <p class="text-[11px] text-slate-400">Sisa Tersedia Hari Ini</p>
-                            <p class="text-lg font-bold ${isLow ? 'text-rosealert' : 'text-emerald'}">${fmt(avail)}</p>
+                            <p class="text-lg font-bold ${isLow ? 'text-rosealert' : 'text-emerald'}">${b.has_limit ? fmt(avail) : 'Tanpa Limit'}</p>
                         </div>
                         <div class="mt-3">
                             <div class="flex justify-between text-[10px] text-slate-400 mb-1">
@@ -299,11 +398,11 @@
 
             // Render Target Tabungan
             const goalsEl = document.getElementById('goalsList');
-            if (data.goals.length === 0) {
+            if (goals.length === 0) {
                 goalsEl.innerHTML = '<p class="text-slate-500 text-xs">Belum ada target tabungan.</p>';
             } else {
-                goalsEl.innerHTML = data.goals.map(g => {
-                    const pct = Math.min(100, Math.round((g.current_amount / g.target_amount) * 100));
+                goalsEl.innerHTML = goals.map(g => {
+                    const pct = Math.min(100, Math.round((Number(g.current_amount) / Number(g.target_amount)) * 100));
                     return `
                         <div>
                             <div class="flex justify-between text-xs mb-1">
@@ -319,32 +418,49 @@
                 }).join('');
             }
 
-            // Render Riwayat Transaksi
+            // Render 15 Transaksi Terbaru
+            const recentTxs = txs.slice(0, 15);
             const txEl = document.getElementById('txList');
-            if (data.transactions.length === 0) {
+            if (recentTxs.length === 0) {
                 txEl.innerHTML = '<p class="text-slate-500 text-xs py-4 text-center">Belum ada transaksi tercatat.</p>';
             } else {
-                txEl.innerHTML = data.transactions.map(t => `
-                    <div class="py-3 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-obsidian border border-slateborder flex items-center justify-center text-lg">${t.category_icon}</div>
-                            <div>
-                                <p class="text-sm font-medium text-white">${t.note || t.category_name}</p>
-                                <p class="text-[11px] text-slate-400">${t.category_name} • ${t.transaction_date} ${t.source === 'ai_scan' ? '• ✨ AI' : ''}</p>
+                txEl.innerHTML = recentTxs.map(t => {
+                    const cat = catMap[t.category_id] || { name: 'Umum', icon: '💰' };
+                    return `
+                        <div class="py-3 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-obsidian border border-slateborder flex items-center justify-center text-lg">${cat.icon}</div>
+                                <div>
+                                    <p class="text-sm font-medium text-white">${t.note || cat.name}</p>
+                                    <p class="text-[11px] text-slate-400">${cat.name} • ${t.transaction_date} ${t.source === 'ai_scan' ? '• ✨ AI' : ''}</p>
+                                </div>
+                            </div>
+                            <div class="text-right flex items-center gap-3">
+                                <span class="text-sm font-semibold ${t.type === 'income' ? 'text-emerald' : 'text-rosealert'}">
+                                    ${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}
+                                </span>
+                                <button onclick="deleteTx(${t.id})" class="text-slate-500 hover:text-rosealert text-xs" title="Hapus">✕</button>
                             </div>
                         </div>
-                        <div class="text-right flex items-center gap-3">
-                            <span class="text-sm font-semibold ${t.type === 'income' ? 'text-emerald' : 'text-rosealert'}">
-                                ${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}
-                            </span>
-                            <button onclick="deleteTx(${t.id})" class="text-slate-500 hover:text-rosealert text-xs" title="Hapus">✕</button>
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
 
-            // Render Grafik
-            renderChart(data.chart);
+            // Grafik 7 Hari Terakhir
+            const chartMap = {};
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                chartMap[key] = { transaction_date: key, income: 0, expense: 0 };
+            }
+            txs.forEach(t => {
+                if (chartMap[t.transaction_date]) {
+                    if (t.type === 'income') chartMap[t.transaction_date].income += Number(t.amount);
+                    else chartMap[t.transaction_date].expense += Number(t.amount);
+                }
+            });
+            renderChart(Object.values(chartMap));
         }
 
         function renderChart(chartData) {
@@ -373,78 +489,116 @@
 
         document.getElementById('txForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const res = await fetch('https://kyfinance.infinityfreeapp.com/https://kyfinance.infinityfreeapp.com/api.php?action=add_transaction', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    category_id: document.getElementById('txCategory').value,
-                    amount: document.getElementById('txAmount').value,
-                    transaction_date: document.getElementById('txDate').value,
-                    note: document.getElementById('txNote').value,
-                    source: document.getElementById('txSource').value
-                })
-            });
-            const data = await res.json();
-            alert(data.message);
-            if (data.success) {
-                closeModal('txModal');
-                e.target.reset();
-                document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
-                document.getElementById('txSource').value = 'manual';
-                loadDashboard();
+            const categoryId = Number(document.getElementById('txCategory').value);
+            const amount = Number(document.getElementById('txAmount').value);
+            const note = document.getElementById('txNote').value.trim();
+            const transaction_date = document.getElementById('txDate').value;
+            const source = document.getElementById('txSource').value;
+
+            const cat = allCategories.find(c => c.id === categoryId);
+            if (!cat) { alert('Kategori tidak ditemukan.'); return; }
+
+            // Proteksi Hard Limit
+            if (cat.type === 'expense') {
+                const budget = calculateBudget(cat, allTransactions);
+                if (budget.has_limit && amount > budget.effective_remaining) {
+                    const sisaFmt = fmt(Math.max(0, budget.effective_remaining));
+                    alert(`Ditolak! Pengeluaran melebihi batas kategori ${cat.name}. Sisa budget tersedia saat ini: ${sisaFmt}.`);
+                    return;
+                }
             }
+
+            const { error } = await db.from('transactions').insert([{
+                category_id: categoryId,
+                type: cat.type,
+                amount,
+                note,
+                transaction_date,
+                source
+            }]);
+
+            if (error) {
+                alert('Gagal menyimpan: ' + error.message);
+                return;
+            }
+
+            alert('Transaksi berhasil dicatat!');
+            closeModal('txModal');
+            e.target.reset();
+            document.getElementById('txDate').value = getTodayStr();
+            document.getElementById('txSource').value = 'manual';
+            loadDashboard();
         });
 
         document.getElementById('goalForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const res = await fetch('https://kyfinance.infinityfreeapp.com/api.php?action=add_goal', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title: document.getElementById('goalTitle').value,
-                    target_amount: document.getElementById('goalTarget').value,
-                    current_amount: document.getElementById('goalSaved').value
-                })
-            });
-            const data = await res.json();
-            if (data.success) {
-                closeModal('goalModal');
-                e.target.reset();
-                loadDashboard();
+            const { error } = await db.from('savings_goals').insert([{
+                title: document.getElementById('goalTitle').value.trim(),
+                target_amount: Number(document.getElementById('goalTarget').value),
+                current_amount: Number(document.getElementById('goalSaved').value || 0)
+            }]);
+            if (error) {
+                alert('Gagal menyimpan target: ' + error.message);
+                return;
             }
+            closeModal('goalModal');
+            e.target.reset();
+            loadDashboard();
         });
 
         async function deleteTx(id) {
             if (!confirm('Hapus transaksi ini?')) return;
-            await fetch(`https://kyfinance.infinityfreeapp.com/api.php?action=delete_transaction&id=${id}`, { method: 'DELETE' });
+            const { error } = await db.from('transactions').delete().eq('id', id);
+            if (error) { alert('Gagal menghapus: ' + error.message); return; }
             loadDashboard();
         }
 
         async function handleAIScan(event) {
             const file = event.target.files[0];
             if (!file) return;
+            if (!GEMINI_API_KEY) {
+                alert('Isi dulu GEMINI_API_KEY di index.html untuk mengaktifkan Scan Struk AI.');
+                event.target.value = '';
+                return;
+            }
+
             document.getElementById('aiLoader').classList.remove('hidden');
 
             const reader = new FileReader();
             reader.onload = async () => {
                 const base64 = reader.result.split(',')[1];
                 try {
-                    const res = await fetch('https://kyfinance.infinityfreeapp.com/api.php?action=scan_receipt', {
+                    const catListJson = JSON.stringify(allCategories.map(c => ({ id: c.id, name: c.name, type: c.type })));
+                    const prompt = `Analisis foto struk belanja atau screenshot transaksi/e-wallet ini. Pilih category_id yang paling sesuai dari daftar kategori berikut: ${catListJson}. Kembalikan HANYA format JSON murni tanpa tanda \`\`\`json atau teks tambahan, dengan struktur: {"category_id": angka, "amount": angka_bulat_tanpa_titik, "note": "nama toko atau keterangan singkat", "transaction_date": "YYYY-MM-DD"}. Jika tanggal tidak terlihat jelas di gambar, gunakan tanggal hari ini: ${getTodayStr()}.`;
+
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ image: base64, mime_type: file.type })
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [
+                                    { text: prompt },
+                                    { inline_data: { mime_type: file.type, data: base64 } }
+                                ]
+                            }]
+                        })
                     });
-                    const result = await res.json();
+
+                    const resData = await res.json();
+                    const text = resData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const cleanJson = text.replace(/```json|```/g, '').trim();
+                    const parsed = JSON.parse(cleanJson);
+
                     document.getElementById('aiLoader').classList.add('hidden');
-                    if (result.success) {
-                        document.getElementById('txCategory').value = result.data.category_id;
-                        document.getElementById('txAmount').value = result.data.amount;
-                        document.getElementById('txNote').value = result.data.note;
-                        document.getElementById('txDate').value = result.data.transaction_date;
+                    if (parsed && parsed.amount) {
+                        document.getElementById('txCategory').value = parsed.category_id;
+                        document.getElementById('txAmount').value = parsed.amount;
+                        document.getElementById('txNote').value = parsed.note || '';
+                        document.getElementById('txDate').value = parsed.transaction_date || getTodayStr();
                         document.getElementById('txSource').value = 'ai_scan';
                         openModal('txModal');
                     } else {
-                        alert(result.message);
+                        alert('AI gagal membaca struk. Pastikan foto cukup jelas.');
                     }
                 } catch (err) {
                     document.getElementById('aiLoader').classList.add('hidden');
@@ -454,51 +608,47 @@
             };
             reader.readAsDataURL(file);
         }
-        let allCategories = [];
 
-      async function renderCatManager(cats) {
-          allCategories = cats;
-          document.getElementById('catManageList').innerHTML = cats.map(c => `
-              <div class="bg-obsidian border border-slateborder rounded-xl p-3 flex items-center justify-between gap-2">
-                  <div>
-                      <p class="text-sm font-medium text-white">${c.icon} ${c.name} <span class="text-[10px] text-slate-400">(${c.type === 'income' ? 'Masuk' : 'Keluar'})</span></p>
-                      ${c.type === 'expense' ? `<p class="text-[11px] text-slate-400">Harian: ${fmt(c.daily_limit)} • Bulanan: ${fmt(c.monthly_limit)} ${c.is_rollover == 1 ? '• Rollover' : ''}</p>` : ''}
-                  </div>
-                  <button onclick="deleteCategory(${c.id})" class="text-slate-500 hover:text-rosealert text-xs px-2 py-1">Hapus</button>
-              </div>
-          `).join('');
-      }
+        function renderCatManager(cats) {
+            document.getElementById('catManageList').innerHTML = cats.map(c => `
+                <div class="bg-obsidian border border-slateborder rounded-xl p-3 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-sm font-medium text-white">${c.icon} ${c.name} <span class="text-[10px] text-slate-400">(${c.type === 'income' ? 'Masuk' : 'Keluar'})</span></p>
+                        ${c.type === 'expense' ? `<p class="text-[11px] text-slate-400">Harian: ${fmt(c.daily_limit)} • Bulanan: ${fmt(c.monthly_limit)} ${c.is_rollover ? '• Rollover' : ''}</p>` : ''}
+                    </div>
+                    <button onclick="deleteCategory(${c.id})" class="text-slate-500 hover:text-rosealert text-xs px-2 py-1">Hapus</button>
+                </div>
+            `).join('');
+        }
 
-      document.getElementById('catForm').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const res = await fetch('https://kyfinance.infinityfreeapp.com/api.php?action=add_category', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                  icon: document.getElementById('catIcon').value,
-                  name: document.getElementById('catName').value,
-                  type: document.getElementById('catType').value,
-                  daily_limit: document.getElementById('catDaily').value,
-                  monthly_limit: document.getElementById('catMonthly').value,
-                  is_rollover: document.getElementById('catRollover').checked ? 1 : 0
-              })
-          });
-          const data = await res.json();
-          if (data.success) {
-              e.target.reset();
-              document.getElementById('catIcon').value = '🛒';
-              document.getElementById('catRollover').checked = true;
-              loadDashboard();
-          } else {
-              alert(data.message);
-          }
-      });
+        document.getElementById('catForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const { error } = await db.from('categories').insert([{
+                icon: document.getElementById('catIcon').value.trim() || '💰',
+                name: document.getElementById('catName').value.trim(),
+                type: document.getElementById('catType').value,
+                daily_limit: Number(document.getElementById('catDaily').value || 0),
+                monthly_limit: Number(document.getElementById('catMonthly').value || 0),
+                is_rollover: document.getElementById('catRollover').checked
+            }]);
 
-      async function deleteCategory(id) {
-          if (!confirm('Hapus kategori ini? Semua transaksi di dalamnya juga akan ikut terhapus.')) return;
-          await fetch(`https://kyfinance.infinityfreeapp.com/api.php?action=delete_category&id=${id}`, { method: 'DELETE' });
-          loadDashboard();
-      }
+            if (error) {
+                alert('Gagal menambah kategori: ' + error.message);
+                return;
+            }
+            e.target.reset();
+            document.getElementById('catIcon').value = '🛒';
+            document.getElementById('catRollover').checked = true;
+            loadDashboard();
+        });
+
+        async function deleteCategory(id) {
+            if (!confirm('Hapus kategori ini? Semua transaksi di dalamnya juga akan ikut terhapus.')) return;
+            const { error } = await db.from('categories').delete().eq('id', id);
+            if (error) { alert('Gagal menghapus: ' + error.message); return; }
+            loadDashboard();
+        }
+
         loadDashboard();
     </script>
 </body>
