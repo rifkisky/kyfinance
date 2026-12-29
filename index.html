@@ -370,7 +370,8 @@
             const expenses = cats.filter(c => c.type === 'expense');
             document.getElementById('categoryGrid').innerHTML = expenses.map(c => {
                 const b = calculateBudget(c, txs);
-                const avail = Math.max(0, b.available_today);
+                const avail = Math.max(0, b.effective_remaining);
+
                 const pct = c.monthly_limit > 0 ? Math.min(100, Math.round((b.spent_this_month / c.monthly_limit) * 100)) : 0;
                 const isLow = c.monthly_limit > 0 && pct >= 85;
                 return `
