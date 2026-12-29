@@ -93,7 +93,7 @@
             </div>
         </section>
 
-        <!-- Budget & Rollover Harian per Kategori -->
+        <!-- Budget & Rollover Kategori -->
         <section>
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-white font-semibold text-base">Limit & Rollover Kategori</h2>
@@ -224,12 +224,26 @@
                     </select>
                     <label class="flex items-center gap-2 text-xs text-slate-300 bg-obsidian border border-slateborder rounded-xl px-3 py-2 cursor-pointer">
                         <input type="checkbox" id="catRollover" checked class="accent-gold">
-                        Rollover Harian
+                        Rollover
                     </label>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="number" id="catDaily" placeholder="Limit / hari (Rp)" min="0" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
-                    <input type="number" id="catMonthly" placeholder="Limit / bulan (Rp)"  min="0" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                    <select id="catPeriod" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                        <option value="daily">Limit: Harian</option>
+                        <option value="weekly">Limit: Mingguan</option>
+                    </select>
+                    <input type="number" id="catDaily" placeholder="Nominal limit (Rp)" min="0" class="bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                </div>
+                <input type="number" id="catMonthly" placeholder="Total limit periode / bulanan (Rp)" min="0" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">Dari Tanggal</label>
+                        <input type="date" id="catStart" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">Sampai Tanggal</label>
+                        <input type="date" id="catEnd" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-gold">
+                    </div>
                 </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl gold-gradient text-obsidian font-bold text-sm hover:opacity-90 transition">+ Tambah Kategori</button>
             </form>
@@ -250,7 +264,7 @@
         // KONFIGURASI SUPABASE & GEMINI AI
         // ==========================================
         const SUPABASE_URL = 'https://bjkfzyaegimuebvdskex.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqa2Z6eWFlZ2ltdWVidmRza2V4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjcyMjksImV4cCI6MjExNDE0MzIyOX0.p5xzD2oAWN0QL3rKIfnyofKvuq2AdeSZ1EG_ZVmkcBU';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqa2Z6eWFlZ2ltdWVidmRza2V4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjcyMjksImV4cCI6MjExNDE0MzIyOX0.p5xzD2oAWN0QL3rKIfnyofKvuq2AdeSZ1EG_ZVmkcBU'; // Paste key anon public (eyJhbGci...) kamu di sini
         const GEMINI_API_KEY = ''; // Isi dengan API key Gemini jika ingin pakai Scan Struk AI
 
         const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -273,47 +287,60 @@
 
         document.getElementById('txDate').value = getTodayStr();
 
-        // Hitung Budget & Rollover Harian (persis seperti logika api.php)
+        // Hitung Budget & Rollover (mendukung Harian/Mingguan & Rentang Tanggal Custom)
         function calculateBudget(cat, transactions) {
             if (!cat || cat.type === 'income') return null;
 
             const now = new Date();
             const today = getTodayStr();
-            const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-            const dayOfMonth = now.getDate();
+            const defaultStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+            const startStr = cat.start_date || defaultStart;
+            const endStr = cat.end_date || today;
 
-            const spentThisMonth = transactions
-                .filter(t => t.category_id == cat.id && t.type === 'expense' && t.transaction_date >= monthStart && t.transaction_date <= today)
+            const effectiveEnd = today < endStr ? today : endStr;
+            const spentPeriod = transactions
+                .filter(t => t.category_id == cat.id && t.type === 'expense' && t.transaction_date >= startStr && t.transaction_date <= effectiveEnd)
                 .reduce((sum, t) => sum + Number(t.amount), 0);
 
             const spentToday = transactions
                 .filter(t => t.category_id == cat.id && t.type === 'expense' && t.transaction_date === today)
                 .reduce((sum, t) => sum + Number(t.amount), 0);
 
-            const dailyLimit = Number(cat.daily_limit || 0);
-            const monthlyLimit = Number(cat.monthly_limit || 0);
+            const startDateObj = new Date(startStr + 'T00:00:00');
+            const todayObj = new Date(today + 'T00:00:00');
+            const diffDays = Math.max(1, Math.floor((todayObj - startDateObj) / (1000 * 60 * 60 * 24)) + 1);
 
-            let availableToday;
-            if (dailyLimit > 0) {
-                if (cat.is_rollover) {
-                    availableToday = (dailyLimit * dayOfMonth) - spentThisMonth;
+            const stepLimit = Number(cat.daily_limit || 0);
+            const totalLimit = Number(cat.monthly_limit || 0);
+            const isWeekly = cat.period_type === 'weekly';
+
+            let availableNow;
+            if (stepLimit > 0) {
+                if (isWeekly) {
+                    const elapsedWeeks = Math.ceil(diffDays / 7);
+                    availableNow = cat.is_rollover
+                        ? (stepLimit * elapsedWeeks) - spentPeriod
+                        : stepLimit - spentPeriod;
                 } else {
-                    availableToday = dailyLimit - spentToday;
+                    availableNow = cat.is_rollover
+                        ? (stepLimit * diffDays) - spentPeriod
+                        : stepLimit - spentToday;
                 }
             } else {
-                availableToday = monthlyLimit > 0 ? (monthlyLimit - spentThisMonth) : 999999999;
+                availableNow = totalLimit > 0 ? (totalLimit - spentPeriod) : 999999999;
             }
 
-            const remainingMonthly = monthlyLimit > 0 ? (monthlyLimit - spentThisMonth) : 999999999;
-            const effectiveRemaining = Math.min(availableToday, remainingMonthly);
+            const remainingTotal = totalLimit > 0 ? (totalLimit - spentPeriod) : 999999999;
+            const effectiveRemaining = Math.min(availableNow, remainingTotal);
 
             return {
-                spent_this_month: spentThisMonth,
+                spent_this_month: spentPeriod,
                 spent_today: spentToday,
-                available_today: availableToday,
-                remaining_monthly: remainingMonthly,
+                available_today: availableNow,
+                remaining_monthly: remainingTotal,
                 effective_remaining: effectiveRemaining,
-                has_limit: (dailyLimit > 0 || monthlyLimit > 0)
+                has_limit: (stepLimit > 0 || totalLimit > 0),
+                period_label: isWeekly ? 'Mingguan' : 'Harian'
             };
         }
 
@@ -339,7 +366,6 @@
             const catMap = {};
             cats.forEach(c => { catMap[c.id] = c; });
 
-            // Hitung Ringkasan Saldo
             const now = new Date();
             const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
             const monthEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()).padStart(2, '0')}`;
@@ -360,29 +386,28 @@
 
             renderCatManager(cats);
 
-            // Dropdown kategori di modal
             const catSelect = document.getElementById('txCategory');
             catSelect.innerHTML = cats.map(c =>
                 `<option value="${c.id}">${c.icon} ${c.name} (${c.type === 'income' ? 'Masuk' : 'Keluar'})</option>`
             ).join('');
 
-            // Render kartu budget & rollover
             const expenses = cats.filter(c => c.type === 'expense');
             document.getElementById('categoryGrid').innerHTML = expenses.map(c => {
                 const b = calculateBudget(c, txs);
                 const avail = Math.max(0, b.effective_remaining);
-
                 const pct = c.monthly_limit > 0 ? Math.min(100, Math.round((b.spent_this_month / c.monthly_limit) * 100)) : 0;
                 const isLow = c.monthly_limit > 0 && pct >= 85;
+                const dateBadge = (c.start_date && c.end_date) ? `<p class="text-[10px] text-slate-500 mt-1">📅 ${c.start_date.slice(5)} s/d ${c.end_date.slice(5)}</p>` : '';
                 return `
                     <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-semibold text-white">${c.icon} ${c.name}</span>
-                            ${c.is_rollover ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold font-medium">Rollover</span>' : ''}
+                            ${c.is_rollover ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold font-medium">${b.period_label}</span>` : ''}
                         </div>
                         <div class="mt-3">
-                            <p class="text-[11px] text-slate-400">Sisa Tersedia Hari Ini</p>
+                            <p class="text-[11px] text-slate-400">Sisa Tersedia Saat Ini</p>
                             <p class="text-lg font-bold ${isLow ? 'text-rosealert' : 'text-emerald'}">${b.has_limit ? fmt(avail) : 'Tanpa Limit'}</p>
+                            ${dateBadge}
                         </div>
                         <div class="mt-3">
                             <div class="flex justify-between text-[10px] text-slate-400 mb-1">
@@ -397,7 +422,6 @@
                 `;
             }).join('');
 
-            // Render Target Tabungan
             const goalsEl = document.getElementById('goalsList');
             if (goals.length === 0) {
                 goalsEl.innerHTML = '<p class="text-slate-500 text-xs">Belum ada target tabungan.</p>';
@@ -419,7 +443,6 @@
                 }).join('');
             }
 
-            // Render 15 Transaksi Terbaru
             const recentTxs = txs.slice(0, 15);
             const txEl = document.getElementById('txList');
             if (recentTxs.length === 0) {
@@ -447,7 +470,6 @@
                 }).join('');
             }
 
-            // Grafik 7 Hari Terakhir
             const chartMap = {};
             for (let i = 6; i >= 0; i--) {
                 const d = new Date();
@@ -499,7 +521,6 @@
             const cat = allCategories.find(c => c.id === categoryId);
             if (!cat) { alert('Kategori tidak ditemukan.'); return; }
 
-            // Proteksi Hard Limit
             if (cat.type === 'expense') {
                 const budget = calculateBudget(cat, allTransactions);
                 if (budget.has_limit && amount > budget.effective_remaining) {
@@ -611,15 +632,19 @@
         }
 
         function renderCatManager(cats) {
-            document.getElementById('catManageList').innerHTML = cats.map(c => `
-                <div class="bg-obsidian border border-slateborder rounded-xl p-3 flex items-center justify-between gap-2">
-                    <div>
-                        <p class="text-sm font-medium text-white">${c.icon} ${c.name} <span class="text-[10px] text-slate-400">(${c.type === 'income' ? 'Masuk' : 'Keluar'})</span></p>
-                        ${c.type === 'expense' ? `<p class="text-[11px] text-slate-400">Harian: ${fmt(c.daily_limit)} • Bulanan: ${fmt(c.monthly_limit)} ${c.is_rollover ? '• Rollover' : ''}</p>` : ''}
+            document.getElementById('catManageList').innerHTML = cats.map(c => {
+                const pLabel = c.period_type === 'weekly' ? 'Mingguan' : 'Harian';
+                const range = (c.start_date && c.end_date) ? ` • ${c.start_date} s/d ${c.end_date}` : '';
+                return `
+                    <div class="bg-obsidian border border-slateborder rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-medium text-white">${c.icon} ${c.name} <span class="text-[10px] text-slate-400">(${c.type === 'income' ? 'Masuk' : 'Keluar'})</span></p>
+                            ${c.type === 'expense' ? `<p class="text-[11px] text-slate-400">${pLabel}: ${fmt(c.daily_limit)} • Total: ${fmt(c.monthly_limit)} ${c.is_rollover ? '• Rollover' : ''}${range}</p>` : ''}
+                        </div>
+                        <button onclick="deleteCategory(${c.id})" class="text-slate-500 hover:text-rosealert text-xs px-2 py-1">Hapus</button>
                     </div>
-                    <button onclick="deleteCategory(${c.id})" class="text-slate-500 hover:text-rosealert text-xs px-2 py-1">Hapus</button>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         document.getElementById('catForm').addEventListener('submit', async (e) => {
@@ -628,8 +653,11 @@
                 icon: document.getElementById('catIcon').value.trim() || '💰',
                 name: document.getElementById('catName').value.trim(),
                 type: document.getElementById('catType').value,
+                period_type: document.getElementById('catPeriod').value,
                 daily_limit: Number(document.getElementById('catDaily').value || 0),
                 monthly_limit: Number(document.getElementById('catMonthly').value || 0),
+                start_date: document.getElementById('catStart').value || null,
+                end_date: document.getElementById('catEnd').value || null,
                 is_rollover: document.getElementById('catRollover').checked
             }]);
 
